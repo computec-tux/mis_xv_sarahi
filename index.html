@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mis XV AÑOS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body, html { 
+            overflow: hidden; height: 100%; width: 100%; 
+            perspective: 2000px; background: #f3e8ff;
+            font-family: 'Montserrat', sans-serif; 
+        }
+
+        .bg-gradient-custom {
+            position: fixed; inset: 0;
+            background: radial-gradient(circle at center, #ffffff 0%, #e9d5ff 100%);
+            z-index: -1;
+        }
+
+        #fairy { 
+            position: fixed; width: 12px; height: 12px; background: #fff; border-radius: 50%; 
+            z-index: 500; display: none; box-shadow: 0 0 20px 8px #fff, 0 0 30px 12px #ffd700; 
+            pointer-events: none; 
+        }
+        .sparkle-trail { 
+            position: fixed; width: 4px; height: 4px; background: gold; border-radius: 50%; 
+            z-index: 499; animation: sparkleFade 1.5s ease-out forwards; pointer-events: none; 
+            box-shadow: 0 0 5px gold;
+        }
+        @keyframes sparkleFade { 
+            0% { transform: scale(1.5); opacity: 1; } 
+            100% { transform: scale(0) translateY(30px); opacity: 0; } 
+        }
+
+        .star-container { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+        .star { 
+            position: absolute; background: #d4af37; border-radius: 50%; opacity: 0; 
+            animation: twinkle var(--duration) infinite ease-in-out; 
+            box-shadow: 0 0 8px #ffd700; 
+        }
+        @keyframes twinkle { 0%, 100% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+
+        .petal {
+            position: absolute; background: #ffd1dc; border-radius: 150% 0 150% 0;
+            opacity: 0.4; pointer-events: none; z-index: 5;
+            top: -10%; 
+            animation: fallContinuous var(--d) linear infinite;
+        }
+        @keyframes fallContinuous {
+            0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 0; }
+            15% { opacity: 0.6; transform: translateY(15vh) rotate(45deg) translateX(20px); }
+            100% { transform: translateY(110vh) rotate(720deg) translateX(-10px); opacity: 0; }
+        }
+
+        .page-effect {
+            background-color: #ffffff;
+            background-image: url('https://www.transparenttextures.com/patterns/natural-paper.png');
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), inset 0 0 80px rgba(0,0,0,0.02);
+            border-radius: 8px 20px 20px 8px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            transform-style: preserve-3d;
+        }
+
+        .envelope-wrapper {
+            position: relative; width: 92vw; max-width: 420px; height: 260px;
+            background: #ffffff; box-shadow: 0 30px 60px rgba(0,0,0,0.12);
+            cursor: pointer;
+        }
+        .envelope-body {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 100%;
+            background: #ffffff; border: 1px solid #f3f4f6; z-index: 20;
+        }
+        .envelope-flap {
+            position: absolute; top: 0; left: 0; width: 0; height: 0;
+            border-left: 46vw solid transparent; border-right: 46vw solid transparent;
+            border-top: 140px solid #fdfcfb; transform-origin: top;
+            transition: transform 0.7s ease-in-out; z-index: 30;
+        }
+        @media (min-width: 420px) { .envelope-flap { border-left: 210px solid transparent; border-right: 210px solid transparent; } }
+
+        .letter-content {
+            position: absolute; bottom: 15px; left: 5%; width: 90%; height: 85%;
+            background: #fff; z-index: 15; transition: transform 1s ease 0.5s;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border: 1px solid #f0f0f0; box-shadow: 0 -5px 15px rgba(0,0,0,0.05);
+            text-align: center; padding: 10px;
+        }
+        .envelope-open .letter-content { transform: translateY(-160px); }
+
+        .wax-seal {
+            position: absolute; top: 140px; left: 50%; transform: translate(-50%, -50%);
+            width: 60px; height: 60px; background: radial-gradient(circle at 30% 30%, #ffd700, #b8860b);
+            border-radius: 50%; z-index: 40; border: 3px solid #d4af37;
+            display: flex; align-items: center; justify-content: center; transition: 0.5s;
+        }
+        .envelope-open .envelope-flap { transform: rotateX(180deg); z-index: 5; }
+        .envelope-open .wax-seal { opacity: 0; pointer-events: none; }
+
+        .slide {
+            position: absolute; inset: 4%; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; padding: 1.2rem;
+            transition: transform 1.5s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.8s;
+            backface-visibility: hidden; transform-origin: left center; z-index: 10; opacity: 0;
+        }
+        .slide.active { transform: rotateY(0deg); opacity: 1; z-index: 20; }
+        .slide.exit { transform: rotateY(-160deg); opacity: 0; z-index: 25; }
+        .slide.hidden-right { transform: rotateY(0deg); opacity: 0; z-index: 5; }
+
+        .butterfly { 
+            position: absolute; width: 22px; height: 22px; 
+            z-index: 15; opacity: 0.6; cursor: pointer; pointer-events: auto; 
+        }
+        .butterfly .wings { transform-origin: center; animation: flap 0.4s infinite alternate ease-in-out; }
+        @keyframes flap { from { transform: scaleX(1); } to { transform: scaleX(0.25); } }
+        
+        @keyframes flyCross { 0% { transform: translate(-15vw, 70vh) rotate(45deg); } 100% { transform: translate(115vw, 5vh) rotate(45deg); } }
+        @keyframes flyUpDown { 0%, 100% { transform: translate(10vw, 20vh) rotate(10deg); } 50% { transform: translate(80vw, 70vh) rotate(-10deg); } }
+        @keyframes flyCircle { 0% { transform: rotate(0deg) translateX(80px) rotate(0deg); } 100% { transform: rotate(360deg) translateX(80px) rotate(-360deg); } }
+        
+        @keyframes magicFly {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+            25% { transform: translate(50px, -100px) scale(1.2) rotate(20deg); }
+            50% { transform: translate(150px, -50px) scale(1) rotate(-20deg); }
+            75% { transform: translate(250px, -200px) scale(0.8) rotate(10deg); }
+            100% { transform: translate(400px, -500px) scale(0) rotate(45deg); opacity: 0; }
+        }
+        .butterfly-magic { animation: magicFly 6s forwards ease-in-out !important; z-index: 1000; }
+
+        .fly-cross { animation: flyCross 12s infinite linear; }
+        .fly-updown { animation: flyUpDown 14s infinite ease-in-out; }
+        .fly-circle { animation: flyCircle 16s infinite linear; }
+
+        .touch-sparkle {
+            position: fixed; width: 6px; height: 6px; background: #ffd700; border-radius: 50%;
+            pointer-events: none; z-index: 200; animation: explode 0.8s ease-out forwards;
+            box-shadow: 0 0 12px 2px #ffd700, 0 0 20px white;
+        }
+        @keyframes explode {
+            0% { transform: translate(0,0) scale(1.2); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        .music-btn-container { position: fixed; top: 15px; right: 15px; z-index: 200; display: flex; flex-direction: column; gap: 12px; align-items: flex-end; }
+        .music-player, .info-player {
+            width: 44px; height: 44px; background: #ffffff; border: 2px solid #d4af37;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15); cursor: pointer; position: relative;
+        }
+        .music-player { animation: rotateVinyl 4s linear infinite; animation-play-state: paused; }
+        @keyframes rotateVinyl { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .playing .music-player { animation-play-state: running; }
+
+        /* Estilo Pergamino de Información */
+        .info-container { position: relative; display: flex; align-items: center; justify-content: flex-end; }
+        .info-paper {
+            position: absolute; right: 48px; width: 0; height: 85px; background: #fffdf5;
+            border: 1.5px solid #d4af37; border-right: none; border-radius: 15px 0 0 15px;
+            overflow: visible; transition: width 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: -1; box-shadow: -10px 10px 25px rgba(0,0,0,0.1);
+        }
+        .info-container.open .info-paper { width: 280px; padding: 0 20px; }
+        
+        .info-text-wrapper { opacity: 0; transition: opacity 0.3s ease-in; text-align: center; width: 100%; pointer-events: none; }
+        .info-container.open .info-text-wrapper { opacity: 1; pointer-events: auto; }
+        
+        .info-title { font-size: 8px; text-transform: uppercase; letter-spacing: 2px; color: #b8860b; margin-bottom: 5px; font-weight: 700; }
+        .info-name { font-size: 11px; color: #444; font-weight: 500; margin-bottom: 3px; }
+        .info-tel { font-size: 11px; color: #b8860b; font-weight: 700; letter-spacing: 1px; }
+
+        /* Equis en círculo elegante - Solo visible al abrir */
+        .close-info-circle { 
+            position: absolute; bottom: -13px; left: 50%; transform: translateX(-50%);
+            background: #ffffff; color: #d4af37; width: 26px; height: 26px; 
+            display: flex; align-items: center; justify-content: center; 
+            border-radius: 50%; border: 1.5px solid #d4af37;
+            font-size: 10px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            opacity: 0; transition: opacity 0.3s ease-in;
+            z-index: 10;
+        }
+        .info-container.open .close-info-circle { opacity: 1; }
+
+        .text-purple-dark { color: #581c87; position: relative; z-index: 30; }
+        .text-gold-elegant { color: #b8860b; position: relative; z-index: 30; }
+        .btn-map {
+            display: inline-block; padding: 10px 24px; background: white; border: 1.5px solid #d4af37;
+            border-radius: 40px; color: #d4af37; font-weight: 600; text-transform: uppercase;
+            font-size: 10px; letter-spacing: 1.5px;
+        }
+        
+        .xv-image-container { position: relative; width: 140px; margin: 0 auto 15px; }
+        .xv-image { width: 100%; height: auto; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-gradient-custom"></div>
+    <div id="fairy"></div>
+
+    <div id="envelope" class="fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 transition-all duration-1000 mt-24">
+        <div class="envelope-wrapper mb-8" id="openBtn">
+            <div class="envelope-flap"></div>
+            <div class="wax-seal">
+                <svg width="35" height="35" viewBox="0 0 24 24" fill="white"><path d="M5,16L3,5L8.5,10L12,4L15.5,10L21,5L19,16H5M19,19A1,1 0 0,1 18,20H6A1,1 0 0,1 5,19V18H19V19Z"/></svg>
+            </div>
+            <div class="letter-content">
+                <h2 class="text-base font-bold text-gold-elegant">Sarahi de Jesus</h2>
+                <p class="text-[8px] tracking-[0.3em] text-purple-700 font-bold mt-1 uppercase">Mis XV años</p>
+            </div>
+            <div class="envelope-body"></div>
+        </div>
+        <span class="text-xs uppercase tracking-[0.4em] text-purple-800 font-bold animate-bounce">Toca para abrir</span>
+    </div>
+
+    <div id="invitationContainer" class="relative h-screen w-full hidden">
+        <div id="leftTap" class="absolute left-0 top-0 w-1/5 h-full z-[100] cursor-pointer"></div>
+        <div id="rightTap" class="absolute right-0 top-0 w-1/5 h-full z-[100] cursor-pointer"></div>
+
+        <div class="slide active page-effect" id="page1">
+            <div class="star-container"></div>
+            <div class="butterfly-area absolute inset-0 pointer-events-none"></div>
+            <div class="text-center z-10">
+                <div class="xv-image-container">
+                    <img src="img/quince.svg" class="xv-image" alt="Quinceañera">
+                    <div id="butterfly-spawn" style="position: absolute; right: 25%; top: 45%; width: 1px; height: 1px;"></div>
+                </div>
+                <p class="text-[9px] uppercase tracking-[0.6em] text-purple-400 font-bold mb-6">Mis Quince Años</p>
+                <h1 class="text-3xl font-bold text-gold-elegant uppercase leading-none">Sarahi de Jesus</h1>
+                <h2 class="text-xl font-light text-gold-elegant tracking-[0.3em] mt-2 uppercase">Salazar Sánchez</h2>
+                <div class="w-12 h-[1px] bg-gold-elegant mx-auto my-8"></div>
+                <p class="text-purple-dark italic text-sm px-6">"Un nuevo capítulo comienza y quiero que seas parte de esta historia mágica."</p>
+            </div>
+        </div>
+
+        <div class="slide hidden-right page-effect" id="page2">
+            <div id="petal-container" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+            <div class="star-container"></div>
+            <div class="butterfly-area absolute inset-0 pointer-events-none"></div>
+            <div class="text-center z-10 px-4">
+                <div class="xv-image-container">
+                    <img src="img/baile.svg" class="xv-image" alt="Baile">
+                </div>
+                <h3 class="text-gold-elegant text-lg font-bold mb-4 uppercase tracking-widest">Un Sueño Hecho Realidad</h3>
+                <p class="text-purple-dark text-[15px] leading-relaxed italic mb-6">
+                    Hay momentos en la vida que brillan por siempre, y mis quince años son el inicio de un vuelo maravilloso. No sería lo mismo sin tu presencia en esta tarde donde la magia y la realidad se abrazan.
+                </p>
+                <div class="h-[1px] w-16 bg-purple-200 mx-auto my-6"></div>
+                <p class="text-gold-elegant font-bold tracking-[0.2em] uppercase text-[11px]">¡Te espero para compartir este sueño!</p>
+            </div>
+        </div>
+
+        <div class="slide hidden-right page-effect" id="page3">
+            <div class="star-container"></div>
+            <div class="butterfly-area absolute inset-0 pointer-events-none"></div>
+            <div class="text-center z-10 w-full px-4 flex flex-col justify-center h-full">
+                <div class="xv-image-container">
+                    <img src="img/familia.svg" class="xv-image" alt="Familia">
+                </div>
+                <h3 class="text-purple-400 font-bold text-[8px] sm:text-[9px] uppercase tracking-[0.3em] mb-6 sm:mb-10">
+                    Con la bendición de mis padres
+                </h3>
+                <div class="space-y-2 sm:space-y-4">
+                    <p class="text-lg sm:text-xl text-purple-dark font-bold">Juan José Salazar Núñez</p>
+                    <div class="text-gold-elegant font-bold text-xl sm:text-2xl">&</div>
+                    <p class="text-lg sm:text-xl text-purple-dark font-bold">Noreldi Sánchez Mendoza</p>
+                </div>
+                <div class="mt-6 sm:mt-10 pt-4 sm:pt-6 border-t border-gold-elegant/10 max-w-[280px] mx-auto">
+                    <p class="text-purple-dark italic text-[12px] sm:text-sm leading-relaxed">
+                        "Con el amor que me han dado y la alegría de este nuevo comienzo, deseo de corazón que compartan conmigo la magia de este día."
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide hidden-right page-effect" id="page4">
+            <div class="star-container"></div>
+            <div class="butterfly-area absolute inset-0 pointer-events-none"></div>
+            <div class="text-center z-10 w-full px-4">
+                <div class="xv-image-container">
+                    <img src="img/sola.svg" class="xv-image" alt="Sarahi">
+                </div>
+                <h2 class="text-gold-elegant font-bold text-lg uppercase tracking-widest mb-4">¿Cuándo y Dónde?</h2>
+                <div class="bg-white/40 backdrop-blur-sm p-5 rounded-2xl border border-white/60 shadow-inner mb-6">
+                    <p class="text-purple-dark font-bold text-xl mb-1">Sábado 4 de Abril</p>
+                    <p class="text-purple-dark text-base mb-3">2026 | 18:00 hrs</p>
+                    <div class="h-[1px] w-10 bg-gold-elegant/30 mx-auto mb-3"></div>
+                    <p class="text-purple-dark font-bold text-sm">Salón "El Mirador"</p>
+                    <p class="text-[9px] text-purple-800 font-medium italic px-4 mb-4 leading-tight"> Av. Nogal Pte. Entre Calle Guayacán y Patrocinio González Garrido, Patria Nueva, Tuxtla Gutiérrez, Chiapas</p>
+                    <a href="https://maps.app.goo.gl/FyvhfNw32JA9hcJP7" target="_blank" class="btn-map">Abrir Mapa</a>
+                </div>
+                <p class="text-purple-400 font-bold italic text-lg">¡Te espero!</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="musicBtn" class="music-btn-container hidden">
+        <div class="music-player"><span>👑</span></div>
+        <div id="infoBtn" class="info-container hidden">
+            <div class="info-paper">
+                <div class="info-text-wrapper">
+                    <p class="info-title">Diseño y programación</p>
+                    <p class="info-name">Ing. Alejandra Jiménez | Computec</p>
+                    <p class="info-tel">961 257 7561</p>
+                </div>
+                <div class="close-info-circle" onclick="event.stopPropagation(); closeInfo();">✕</div>
+            </div>
+            <div class="info-player"><span style="color:#d4af37; font-weight: bold; font-size: 20px;">?</span></div>
+        </div>
+    </div>
+
+    <audio id="bgMusic" loop><source src="athousandyears.mp3" type="audio/mpeg"></audio>
+
+    <script>
+        const music = document.getElementById('bgMusic');
+        let currentPage = 1, flipTimer;
+        const pageTimes = { 1: 9000, 2: 15000, 3: 12000, 4: 25000 };
+
+        function createSparkle(x, y) {
+            for (let i = 0; i < 8; i++) {
+                const s = document.createElement('div');
+                s.className = 'touch-sparkle';
+                s.style.left = x + 'px'; s.style.top = y + 'px';
+                s.style.setProperty('--tx', (Math.random() - 0.5) * 100 + 'px');
+                s.style.setProperty('--ty', (Math.random() - 0.5) * 100 + 'px');
+                document.body.appendChild(s);
+                setTimeout(() => s.remove(), 800);
+            }
+        }
+
+        function runFairyEffect() {
+            const fairy = document.getElementById('fairy');
+            fairy.style.display = 'block';
+            let pos = -50;
+            const id = setInterval(frame, 25);
+            function frame() {
+                if (pos > window.innerWidth + 100) { clearInterval(id); fairy.style.display = 'none'; }
+                else {
+                    pos += 8;
+                    const y = (window.innerHeight / 2) + Math.sin(pos / 100) * 150;
+                    fairy.style.left = pos + 'px'; fairy.style.top = y + 'px';
+                    const trail = document.createElement('div');
+                    trail.className = 'sparkle-trail';
+                    trail.style.left = pos + 'px'; trail.style.top = y + 'px';
+                    document.body.appendChild(trail);
+                    setTimeout(() => trail.remove(), 1500);
+                }
+            }
+        }
+
+        function spawnMagicButterfly() {
+            const spawnPoint = document.getElementById('butterfly-spawn');
+            if(!spawnPoint) return;
+            const rect = spawnPoint.getBoundingClientRect();
+            const b = document.createElement('div');
+            b.className = 'butterfly butterfly-magic';
+            b.style.left = rect.left + 'px'; b.style.top = rect.top + 'px';
+            b.innerHTML = `<div class="wings"><svg viewBox="0 0 100 100" style="fill:#d8b4fe;"><path d="M50 50 L75 15 C90 5 100 25 85 45 L98 65 C105 80 85 95 75 85 L50 50 Z"></path><path d="M50 50 L25 15 C10 5 0 25 15 45 L2 65 C-5 80 15 95 25 85 L50 50 Z"></path></svg></div>`;
+            document.body.appendChild(b);
+            setTimeout(() => b.remove(), 6000);
+        }
+
+        function createButterfly(area) {
+            const b = document.createElement('div');
+            const types = ['fly-cross', 'fly-updown', 'fly-circle'];
+            const randomType = types[Math.floor(Math.random() * types.length)];
+            b.className = `butterfly ${randomType}`;
+            b.innerHTML = `<div class="wings"><svg viewBox="0 0 100 100" style="fill:#d8b4fe;"><path d="M50 50 L75 15 C90 5 100 25 85 45 L98 65 C105 80 85 95 75 85 L50 50 Z"></path><path d="M50 50 L25 15 C10 5 0 25 15 45 L2 65 C-5 80 15 95 25 85 L50 50 Z"></path></svg></div>`;
+            b.onmouseover = b.onclick = (e) => createSparkle(e.pageX, e.pageY);
+            if(randomType !== 'fly-cross') { b.style.left = Math.random() * 70 + 15 + '%'; b.style.top = Math.random() * 60 + 20 + '%'; }
+            area.appendChild(b);
+        }
+
+        function initStars(pageId) {
+            const container = document.querySelector(`#${pageId} .star-container`);
+            if(!container) return; container.innerHTML = '';
+            for(let i=0; i<25; i++) {
+                const s = document.createElement('div');
+                s.className = 'star';
+                const size = Math.random() * 2 + 2 + 'px';
+                s.style.width = size; s.style.height = size;
+                s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 100 + '%';
+                s.style.setProperty('--duration', Math.random() * 2 + 1.5 + 's');
+                container.appendChild(s);
+            }
+        }
+
+        function changePage(targetNum) {
+            clearTimeout(flipTimer);
+            const current = document.getElementById(`page${currentPage}`);
+            current.classList.replace('active', 'exit');
+            currentPage = targetNum;
+            const next = document.getElementById(`page${currentPage}`);
+            next.classList.remove('hidden-right', 'exit');
+            next.classList.add('active');
+            
+            if(currentPage === 4) document.getElementById('infoBtn').classList.remove('hidden');
+            else closeInfo();
+
+            initStars(`page${currentPage}`);
+            const area = next.querySelector('.butterfly-area');
+            if(area) { area.innerHTML = ''; for(let i=0; i<5; i++) createButterfly(area); }
+            if(currentPage === 1) setTimeout(spawnMagicButterfly, 1000);
+            if(currentPage === 2) {
+                const pCont = document.getElementById('petal-container');
+                pCont.innerHTML = '';
+                for(let i=0; i<15; i++) {
+                    const p = document.createElement('div');
+                    p.className = 'petal';
+                    p.style.left = Math.random() * 100 + '%';
+                    p.style.width = Math.random() * 8 + 8 + 'px'; p.style.height = p.style.width;
+                    p.style.setProperty('--d', Math.random() * 4 + 7 + 's');
+                    pCont.appendChild(p);
+                }
+            }
+            flipTimer = setTimeout(() => { changePage(currentPage === 4 ? 1 : currentPage + 1); }, pageTimes[currentPage]);
+        }
+
+        const infoBtn = document.getElementById('infoBtn');
+        infoBtn.onclick = function() {
+            if(!this.classList.contains('open')) {
+                clearTimeout(flipTimer);
+                this.classList.add('open');
+            }
+        };
+
+        function closeInfo() {
+            const infoContainer = document.getElementById('infoBtn');
+            if(infoContainer.classList.contains('open')) {
+                infoContainer.classList.remove('open');
+                flipTimer = setTimeout(() => { changePage(currentPage === 4 ? 1 : currentPage + 1); }, pageTimes[currentPage]);
+            }
+            if(currentPage !== 4) infoContainer.classList.add('hidden');
+        }
+
+        document.getElementById('openBtn').onclick = function() {
+            this.parentElement.classList.add('envelope-open');
+            setTimeout(() => {
+                document.getElementById('envelope').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('envelope').classList.add('hidden');
+                    document.getElementById('invitationContainer').classList.remove('hidden');
+                    document.getElementById('musicBtn').classList.remove('hidden');
+                    music.play(); document.body.classList.add('playing');
+                    runFairyEffect(); changePage(1);
+                }, 800);
+            }, 1800);
+        };
+
+        document.getElementById('rightTap').onclick = () => { changePage(currentPage === 4 ? 1 : currentPage + 1); };
+        document.getElementById('leftTap').onclick = () => { changePage(currentPage === 1 ? 4 : currentPage - 1); };
+        document.getElementById('musicBtn').onclick = (e) => {
+            if(e.target.closest('.music-player')) {
+                if(music.paused) { music.play(); document.body.classList.add('playing'); }
+                else { music.pause(); document.body.classList.remove('playing'); }
+            }
+        };
+    </script>
+</body>
+</html>
